@@ -17,6 +17,7 @@ import { pieceLabels } from '../../lib/places'
 import { sortHouses, tourStats } from '../../lib/stats'
 import { dwellingKey } from '../../services/state'
 import { saveTour } from '../../services/tours'
+import { moveHouse } from '../../services/houseMoves'
 
 // Place laissée autour des rues quand la carte se cadre : sous les onglets des
 // rues en haut, au-dessus du panneau du bas.
@@ -95,6 +96,13 @@ export default function PiecePage() {
   const addHouse = (house) => saveTour(tour.id, { houses: [...tour.houses, house] })
     .then(() => toast(`${house.label} ajoutée`))
     .catch((err) => toast(`Ajout impossible : ${err.message}`))
+  // Maison mal placée (en face de son bâtiment) : elle vient ici avec tout son historique.
+  const relocate = (house, point) => {
+    const { moved, done } = moveHouse({ tour, house, point, user, year })
+    done.catch((err) => toast(`Déplacement impossible : ${err.message}`))
+    toast(`📍 ${house.label} déplacée ici`)
+    goTo(moved)
+  }
 
   const onSaved = (status, amount) => {
     if (status === 'given') {
@@ -180,7 +188,7 @@ export default function PiecePage() {
         </Sheet>
       )}
 
-      {newPoint && <AddHouseSheet tour={tour} point={newPoint} onAdd={addHouse} onOpen={goTo} onClose={() => setNewPoint(null)} />}
+      {newPoint && <AddHouseSheet tour={tour} point={newPoint} onAdd={addHouse} onOpen={goTo} onMove={relocate} onClose={() => setNewPoint(null)} />}
 
       {openHouse && (
         <HouseSheet tour={tour} house={openHouse} state={state} year={year} user={user} onClose={() => { closedAt.current = Date.now(); setOpenHouseId(null) }} onSaved={onSaved} onOpen={goTo} />
