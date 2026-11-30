@@ -43,9 +43,10 @@ service cloud.firestore {
       allow read: if myTour(tourId) || canSeeAll();
       allow write: if isAdmin();
       // Un binôme peut ajouter une maison oubliée à sa tournée (liste des maisons seulement)
-      // et noter un commentaire sur une maison.
+      // noter un commentaire sur une maison et retirer une adresse qui n'existe pas
+      // (rangée dans removedHouses, en attente d'un admin).
       allow update: if myTour(tourId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['houses', 'updatedAt', 'notes']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['houses', 'updatedAt', 'notes', 'removedHouses']);
     }
 
     // Analyses partagées entre administrateurs (maisons hors tournée).

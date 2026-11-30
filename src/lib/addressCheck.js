@@ -190,6 +190,8 @@ export function uncoveredBuildings(tours, buildings) {
       if (h.banId) taken.add(h.banId)
     }
     for (const id of t.skipBan ?? []) taken.add(id)
+    // Maisons supprimées par un binôme, en attente d'un admin : pas rajoutées entre-temps.
+    for (const h of t.removedHouses ?? []) { if (h.banId) taken.add(h.banId); if (h.bdnb) taken.add(h.bdnb) }
   }
   // Une maison couvre son bâtiment BDNB si elle est dessus. Sinon (ajoutée à la main,
   // déplacée sur un autre toit) elle couvre le bâtiment le plus proche, un seul, pour ne
@@ -303,6 +305,8 @@ export function checkTours(tours, buildings, statesById = {}) {
       if (h.bdnb) taken.add(h.bdnb)
     }
     for (const id of t.skipBan ?? []) taken.add(id)
+    // Maisons supprimées par un binôme, en attente d'un admin : pas rajoutées entre-temps.
+    for (const h of t.removedHouses ?? []) { if (h.banId) taken.add(h.banId); if (h.bdnb) taken.add(h.bdnb) }
   }
   const keptNear = (pt) => kept.filter((h) => Math.abs(h.lat - pt[1]) < 0.001 && Math.abs(h.lng - pt[0]) < 0.0015)
   const candidates = new Set()

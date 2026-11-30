@@ -7,6 +7,8 @@ import { saveHouseNote, saveTour } from '../services/tours'
 import { withUnits } from '../lib/logements'
 import { cleanNumber, findSameAddress, splitLabel } from '../lib/addresses'
 import { agoText, findRecentDon } from '../lib/recentDon'
+import { removeHouse } from '../services/houseRemovals'
+import { useToast } from './ui/Toast'
 
 function navigationUrl(house) {
   return `https://www.google.com/maps/dir/?api=1&destination=${house.lat},${house.lng}&travelmode=walking`
@@ -278,6 +280,38 @@ function AddressFix({ tour, house, user, onDone, onOpen }) {
   )
 }
 
+// Adresse qui n'existe pas (terrain vide, maison démolie) : le binôme la retire de sa tournée.
+// Confirmation obligatoire. La maison disparaît tout de suite de la carte, mais un admin
+// confirme ou la restaure depuis Signalements. Impossible si un passage est déjà noté.
+function RemoveHouse({ tour, house, user, year, locked, onAsk, asking, onDone }) {
+  const toast = useToast()
+  if (locked) {
+    return (
+      <div className="remove-house">
+        <button type="button" className="btn-remove" disabled>🗑️ Supprimer de la tournée</button>
+        <span className="small muted">Impossible : un passage est déjà noté ici. Annule-le d’abord si l’adresse n’existe pas.</span>
+      </div>
+    )
+  }
+  if (!asking) return <button type="button" className="btn-remove" onClick={() => onAsk(true)}>🗑️ Supprimer de la tournée</button>
+  const confirm = () => {
+    const { done } = removeHouse({ tour, house, user, year })
+    done.catch((err) => toast(err.code === 'permission-denied' ? 'Suppression refusée : demande à un admin de mettre à jour les règles.' : `Erreur : ${err.message}`))
+    toast(`${house.label} supprimée de la tournée. Un admin va vérifier.`)
+    onDone()
+  }
+  return (
+    <div className="don-box don-replace stack" role="alert">
+      <span>Supprimer <strong>{house.label}</strong> de la tournée ?</span>
+      <span className="small">À faire seulement si l’adresse n’existe pas (terrain vide, maison démolie…). Elle disparaît de la carte et un admin vérifiera.</span>
+      <div className="row don-actions">
+        <button type="button" className="btn-sm btn-ghost" onClick={() => onAsk(false)}>Garder la maison</button>
+        <button type="button" className="btn-sm btn-danger" onClick={confirm}>Oui, supprimer</button>
+      </div>
+    </div>
+  )
+}
+
 export default function HouseSheet({ tour, house, state, year, user, onClose, onSaved, onOpen, initialUnitId = null }) {
   const h = state?.h ?? {}
   const [unitId, setUnitId] = useState(house.units?.length ? initialUnitId : undefined)
@@ -330,6 +364,9 @@ export default function HouseSheet({ tour, house, state, year, user, onClose, on
   }
 
   const [fixing, setFixing] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  // Un passage noté (don, absent, refus…) sur la maison ou un de ses logements bloque la suppression.
+  const hasPassage = Object.keys(h).some((k) => k === house.id || k.startsWith(`${house.id}__`))
 
   return (
     <Sheet
@@ -388,8 +425,8 @@ export default function HouseSheet({ tour, house, state, year, user, onClose, on
           {isBuilding && <button type="button" className="btn-ghost btn-sm" onClick={() => setUnitId(null)}>← Tous les logements</button>}
         </>
       )}
-      {!unit && !naming && !askUnits && !fixing && <HouseNote key={house.id} tour={tour} house={house} user={user} />}
-      {!unit && !naming && !fixing && (askUnits ? (
+      {!unit && !naming && !askUnits && !fixing && !removing && <HouseNote key={house.id} tour={tour} house={house} user={user} />}
+      {!unit && !naming && !fixing && !removing && (askUnits ? (
         <div className="units-ask stack">
           <strong className="small">Combien de logements dans ce bâtiment ?</strong>
           <div className="units-quick">
@@ -407,7 +444,7 @@ export default function HouseSheet({ tour, house, state, year, user, onClose, on
       ) : (
         <button type="button" className="btn-units" onClick={() => setAskUnits(true)}>🏢 {isBuilding ? 'Corriger le nombre de logements' : 'Plusieurs logements ici ?'}</button>
       ))}
-      {!unit && !naming && !askUnits && (fixing ? (
+      {!unit && !naming && !askUnits && !removing && (fixing ? (
         <AddressFix
           tour={tour} house={house} user={user}
           onOpen={onOpen && ((h) => { setFixing(false); onOpen(h) })}
@@ -416,6 +453,9 @@ export default function HouseSheet({ tour, house, state, year, user, onClose, on
       ) : (
         <button type="button" className="btn-address" onClick={() => setFixing(true)}>✏️ Adresse fausse ? La corriger</button>
       ))}
+      {!unit && !naming && !askUnits && !fixing && (
+        <RemoveHouse tour={tour} house={house} user={user} year={year} locked={hasPassage} asking={removing} onAsk={setRemoving} onDone={onClose} />
+      )}
     </Sheet>
   )
 }
