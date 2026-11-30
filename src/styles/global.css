@@ -1050,9 +1050,11 @@ body.immersive .main { margin: 0 !important; padding: 0 !important; }
 .btn-units { width: 100%; min-height: 48px; font-weight: 700; font-size: 1rem; background: #eef4fb; color: #1f4f80; border: 2px solid #3f77ad; border-radius: 12px; }
 .btn-units:hover { background: #dce9f6; }
 .btn-address { align-self: flex-start; min-height: 38px; padding: 0 .2rem; border: none; background: transparent; color: var(--muted); font-size: .85rem; font-weight: 700; text-decoration: underline; }
-.btn-remove { align-self: flex-start; min-height: 38px; padding: 0 .2rem; border: none; background: transparent; color: #b91c1c; font-size: .85rem; font-weight: 700; text-decoration: underline; }
-.btn-remove:disabled { color: var(--muted); opacity: .6; text-decoration: none; cursor: not-allowed; }
-.remove-house { display: flex; flex-direction: column; gap: .1rem; }
+/* Vrai bouton, bien visible, comme « Corriger le nombre de logements », mais en rouge. */
+.btn-remove { width: 100%; min-height: 48px; font-weight: 700; font-size: 1rem; background: #fdecea; color: #b91c1c; border: 2px solid #b91c1c; border-radius: 12px; }
+.btn-remove:hover { background: #f9d9d5; }
+.btn-remove:disabled { background: var(--card); color: var(--muted); border-color: var(--border); opacity: .8; cursor: not-allowed; }
+.remove-house { display: flex; flex-direction: column; gap: .3rem; }
 .address-fix { padding: .7rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); gap: .5rem; }
 .address-fix-fields { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; }
 .address-fix-fields label { min-width: 0; }
