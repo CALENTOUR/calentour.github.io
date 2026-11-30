@@ -1,19 +1,29 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useToast } from '../../components/ui/Toast'
 import { useData } from '../../context/DataContext'
 import { formatDate } from '../../lib/format'
 import { deleteReport, setReportDone } from '../../services/reports'
+import { movesByReport, undoMove } from '../../services/houseMoves'
 
 // Onglet « Signalements » : les erreurs envoyées par les binômes (bouton rouge de leur tournée).
 export default function ReportsPage() {
-  const { reports } = useData()
+  const { reports, tours } = useData()
   const [tab, setTab] = useState('open')
+  const [busy, setBusy] = useState(null)
+  // Maisons déplacées par un binôme : leur signalement propose d'annuler le déplacement.
+  const moves = useMemo(() => movesByReport(tours), [tours])
   const toast = useToast()
   const open = reports.filter((r) => !r.done)
   const done = reports.filter((r) => r.done)
   const list = tab === 'open' ? open : done
   const fail = (err) => toast(`Erreur : ${err.message}`)
+  const undo = async (r) => {
+    const m = moves[r.id]
+    if (!window.confirm(`Remettre ${m.house.label} à son ancien emplacement ? Son statut et ses dons restent notés.`)) return
+    setBusy(r.id)
+    try { await undoMove(m.tour, m.house); toast(`${m.house.label} remise à son ancien emplacement`) } catch (err) { fail(err) } finally { setBusy(null) }
+  }
 
   return (
     <div className="page stack-lg">
@@ -46,7 +56,16 @@ export default function ReportsPage() {
                 <span className="muted">{formatDate(r.at)}</span>
               </div>
               <p className="report-text">{r.text}</p>
+              {moves[r.id] && (
+                <p className="small muted">
+                  Déplacée le {formatDate(moves[r.id].house.relocated.at)}{moves[r.id].house.relocated.byName ? ` par ${moves[r.id].house.relocated.byName}` : ''}.{' '}
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${moves[r.id].house.lat},${moves[r.id].house.lng}`} target="_blank" rel="noreferrer">Voir le nouvel emplacement</a>
+                  {' · '}
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${moves[r.id].house.relocated.from.lat},${moves[r.id].house.relocated.from.lng}`} target="_blank" rel="noreferrer">l’ancien</a>
+                </p>
+              )}
               <div className="row">
+                {moves[r.id] && <button type="button" className="btn-ghost btn-sm" disabled={busy === r.id} onClick={() => undo(r)}>↩︎ Annuler le déplacement</button>}
                 {r.done ? (
                   <>
                     <button type="button" className="btn-ghost btn-sm" onClick={() => setReportDone(r.id, false).catch(fail)}>Remettre en attente</button>

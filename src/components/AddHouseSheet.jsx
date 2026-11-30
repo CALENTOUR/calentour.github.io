@@ -7,8 +7,9 @@ import { locateOnPieces } from '../lib/tourBuilder'
 // Ajout d'une maison qui manque sur la carte, à l'endroit touché.
 // L'adresse est proposée d'après la Base Adresse Nationale et reste modifiable.
 // Si la même adresse est déjà sur la carte tout près, on propose de l'ouvrir plutôt
-// que de créer un doublon (qui séparerait les passages en deux maisons).
-export default function AddHouseSheet({ tour, point, onAdd, onOpen, onClose }) {
+// que de créer un doublon (qui séparerait les passages en deux maisons), ou de la
+// déplacer ici si elle était mal placée (de l'autre côté de la rue par exemple).
+export default function AddHouseSheet({ tour, point, onAdd, onOpen, onMove, onClose }) {
   const [label, setLabel] = useState('')
   const [ban, setBan] = useState({ street: '', city: '' })
   const [guessing, setGuessing] = useState(true)
@@ -51,11 +52,23 @@ export default function AddHouseSheet({ tour, point, onAdd, onOpen, onClose }) {
   }
 
   if (same) {
+    // Quelques mètres d'écart : c'est la même maison au même endroit, rien à déplacer.
+    const canMove = onMove && same.dist >= 8
     return (
-      <Sheet title="Cette maison existe déjà" subtitle={`${same.house.label} est sur la carte, à ${same.dist} m de l’endroit touché.`} onClose={onClose}>
+      <Sheet title="Cette maison existe déjà" subtitle={`${same.house.label} est déjà sur la carte, à ${same.dist} m de l’endroit touché.`} onClose={onClose}>
         <div className="stack">
-          <p className="small">Ouvre-la pour noter le passage : une deuxième maison à la même adresse séparerait les dons et resterait « à faire ».</p>
-          {onOpen && <button type="button" className="btn-primary btn-big" onClick={() => { onClose(); onOpen(same.house) }}>Ouvrir {same.house.label}</button>}
+          {canMove ? (
+            <>
+              <p className="small">Elle est mal placée (en face, sur un autre bâtiment) ? Déplace-la ici. Elle garde son statut, ses dons et son commentaire. Les admins sont prévenus et peuvent annuler.</p>
+              <button type="button" className="btn-primary btn-big" onClick={() => { onClose(); onMove(same.house, point) }}>📍 Oui, déplacer le {same.house.number || same.house.label} ici</button>
+              {onOpen && <button type="button" className="btn-big" onClick={() => { onClose(); onOpen(same.house) }}>Non, elle est bien placée : l’ouvrir</button>}
+            </>
+          ) : (
+            <>
+              <p className="small">Ouvre-la pour noter le passage : une deuxième maison à la même adresse séparerait les dons et resterait « à faire ».</p>
+              {onOpen && <button type="button" className="btn-primary btn-big" onClick={() => { onClose(); onOpen(same.house) }}>Ouvrir {same.house.label}</button>}
+            </>
+          )}
           <button type="button" className="btn-ghost" disabled={busy} onClick={() => add(label.trim())}>C’est une autre maison, l’ajouter quand même</button>
           <button type="button" className="btn-ghost btn-sm" onClick={() => setSame(null)}>← Modifier l’adresse</button>
         </div>
