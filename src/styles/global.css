@@ -264,7 +264,8 @@ label { display: flex; flex-direction: column; gap: .3rem; font-weight: 700; fon
 .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
 .unit-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .4rem; max-height: 40vh; overflow-y: auto; }
 .unit-names input { min-width: 0; }
-.unit-btn { flex-direction: column; min-height: 66px; background: var(--c); color: #fff; border: 2px solid var(--cs); text-shadow: 0 1px 1px rgb(0 0 0 / .25); }
+.unit-btn { flex-direction: column; min-height: 66px; background: var(--c); color: #fff; border: 2px solid var(--cs); position: relative; text-shadow: 0 1px 1px rgb(0 0 0 / .25); }
+.unit-num { position: absolute; top: 4px; left: 6px; font-size: .75rem; font-weight: 800; line-height: 1; }
 
 .confetti { position: fixed; left: 50%; top: 55%; z-index: 90; pointer-events: none; }
 .confetti span { position: absolute; font-size: 1.6rem; animation: burst ease-out forwards; }

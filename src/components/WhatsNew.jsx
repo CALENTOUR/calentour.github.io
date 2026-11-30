@@ -5,9 +5,10 @@ import Sheet from './ui/Sheet'
 // mise à jour : changer `id` et remplacer les listes (le message réapparaît
 // alors une fois chez chacun).
 export const NEWS = {
-  id: '2026-11-30b',
+  id: '2026-11-30c',
   title: 'Quoi de neuf ?',
   member: [
+    ['🔢', 'Logements numérotés sur la carte', 'Sur un immeuble coupé en parts, chaque part porte le numéro de son logement : le 1 en haut, puis le 2, le 3… dans le sens des aiguilles d’une montre. C’est le même numéro que dans la fiche. Les numéros apparaissent en zoomant si l’immeuble est petit.'],
     ['🗑️', 'Adresse qui n’existe pas', 'Terrain vide, maison démolie ? Ouvre la maison et touche « Supprimer de la tournée », puis confirme. Elle disparaît de ta carte et un admin vérifie. Impossible si un passage est déjà noté.'],
     ['📍', 'Maison mal placée', 'Une maison est en face de son vrai bâtiment ? Touche « ＋🏠 », puis le bon bâtiment, et tape son adresse. L’appli voit qu’elle existe déjà et propose de la déplacer ici, avec son statut et ses dons.'],
     ['🔎', 'Montant à relire', 'Après « Valider », l’appli affiche le montant en grand : touche « Oui, enregistrer » s’il est juste, ou « Corriger » en cas de faute de frappe.'],
@@ -15,6 +16,7 @@ export const NEWS = {
     ['✏️', 'Corriger une adresse', 'Une maison porte un mauvais numéro ou un mauvais nom de rue ? Ouvre-la et touche « Adresse fausse ? La corriger ». Elle garde sa place et ses passages.'],
   ],
   admin: [
+    ['🔢', 'Logements numérotés sur la carte', 'Chaque part du camembert d’un immeuble affiche le numéro de son logement (1 en haut, puis dans le sens des aiguilles d’une montre), le même que dans la fiche. Les parts suivent maintenant l’ordre des logements, et non plus leur couleur.'],
     ['🗑️', 'Maisons supprimées par les binômes', 'Un binôme peut retirer une adresse qui n’existe pas avec « Supprimer de la tournée » (seulement si aucun passage n’y est noté). Elle sort tout de suite de la carte et des compteurs, mais reste gardée. Dans Signalements : « Confirmer la suppression » ou « Restaurer la maison ».'],
     ['📍', 'Maisons déplacées par les binômes', 'Un binôme peut replacer une maison posée du mauvais côté de la rue, en l’ajoutant sur le bon bâtiment. La maison garde son statut et ses dons, rien n’est recréé. Chaque déplacement arrive dans Signalements, avec l’ancien et le nouvel emplacement et un bouton « Annuler le déplacement ».'],
     ['🔎', 'Montant à confirmer', 'Après « Valider », le binôme relit le montant en grand (et le mode, chèque ou espèces) puis confirme. Une faute de frappe (40 au lieu de 4) se corrige avant d’être enregistrée.'],

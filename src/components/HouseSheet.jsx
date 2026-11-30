@@ -396,12 +396,14 @@ export default function HouseSheet({ tour, house, state, year, user, onClose, on
       ) : isBuilding && !unit ? (
         <div className="stack">
           <div className="unit-grid">
-            {house.units.map((u) => {
+            {house.units.map((u, i) => {
               const key = h[dwellingKey(house.id, u.id)]?.s ?? 'todo'
               const s = STATUSES[key]
-              // Rempli de la couleur de son état, la même que sur la carte.
+              // Rempli de la couleur de son état, la même que sur la carte. Un logement renommé
+              // garde son numéro dans le coin : c'est celui écrit dans sa part sur la carte.
               return (
                 <button key={u.id} type="button" className="unit-btn" style={{ '--c': MAP_COLORS[key] ?? s.color, '--cs': s.stroke }} onClick={() => setUnitId(u.id)}>
+                  {u.label !== `Appt ${i + 1}` && <span className="unit-num">{i + 1}</span>}
                   <strong>{u.label}</strong>
                   <span className="small">{s.short}</span>
                 </button>
