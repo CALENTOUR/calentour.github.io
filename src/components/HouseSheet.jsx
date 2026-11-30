@@ -281,29 +281,32 @@ function AddressFix({ tour, house, user, onDone, onOpen }) {
 }
 
 // Adresse qui n'existe pas (terrain vide, maison démolie) : le binôme la retire de sa tournée.
-// Confirmation obligatoire. La maison disparaît tout de suite de la carte, mais un admin
-// confirme ou la restaure depuis Signalements. Impossible si un passage est déjà noté.
-function RemoveHouse({ tour, house, user, year, locked, onAsk, asking, onDone }) {
+// Confirmation obligatoire. La maison disparaît tout de suite de la carte ; les admins la
+// retrouvent dans l'onglet « Maisons supprimées » et peuvent la restaurer. Si un don est noté, la confirmation le rappelle.
+function RemoveHouse({ tour, house, user, passages, onAsk, asking, onDone }) {
   const toast = useToast()
-  if (locked) {
-    return (
-      <div className="remove-house">
-        <button type="button" className="btn-remove" disabled>🗑️ Supprimer de la tournée</button>
-        <span className="small muted">Impossible : un passage est déjà noté ici. Annule-le d’abord si l’adresse n’existe pas.</span>
-      </div>
-    )
-  }
   if (!asking) return <button type="button" className="btn-remove" onClick={() => onAsk(true)}>🗑️ Supprimer de la tournée</button>
   const confirm = () => {
-    const { done } = removeHouse({ tour, house, user, year })
+    const { done } = removeHouse({ tour, house, user })
     done.catch((err) => toast(err.code === 'permission-denied' ? 'Suppression refusée : demande à un admin de mettre à jour les règles.' : `Erreur : ${err.message}`))
-    toast(`${house.label} supprimée de la tournée. Un admin va vérifier.`)
+    toast(`${house.label} supprimée de la tournée`)
     onDone()
   }
+  const dons = passages.filter((e) => e.s === 'given')
+  const total = dons.reduce((n, e) => n + (Number(e.amount) || 0), 0)
+  const others = passages.filter((e) => e.s !== 'given')
   return (
     <div className="don-box don-replace stack" role="alert">
       <span>Supprimer <strong>{house.label}</strong> de la tournée ?</span>
-      <span className="small">À faire seulement si l’adresse n’existe pas (terrain vide, maison démolie…). Elle disparaît de la carte et un admin vérifiera.</span>
+      {dons.length > 0 && (
+        <span className="remove-warn">
+          ⚠️ {dons.length > 1 ? `${dons.length} dons sont notés ici, ${formatEuro(total)} au total` : `Un don de ${formatEuro(total)} est noté ici`}. {dons.length > 1 ? 'Ils sortiront' : 'Il sortira'} des totaux de la tournée.
+        </span>
+      )}
+      {others.length > 0 && (
+        <span className="small">Passage déjà noté : {[...new Set(others.map((e) => STATUSES[e.s]?.label).filter(Boolean))].join(', ')}.</span>
+      )}
+      <span className="small">À faire seulement si l’adresse n’existe pas (terrain vide, maison démolie…). Elle disparaît de la carte. Les admins la verront dans les maisons supprimées et pourront la remettre.</span>
       <div className="row don-actions">
         <button type="button" className="btn-sm btn-ghost" onClick={() => onAsk(false)}>Garder la maison</button>
         <button type="button" className="btn-sm btn-danger" onClick={confirm}>Oui, supprimer</button>
@@ -365,8 +368,8 @@ export default function HouseSheet({ tour, house, state, year, user, onClose, on
 
   const [fixing, setFixing] = useState(false)
   const [removing, setRemoving] = useState(false)
-  // Un passage noté (don, absent, refus…) sur la maison ou un de ses logements bloque la suppression.
-  const hasPassage = Object.keys(h).some((k) => k === house.id || k.startsWith(`${house.id}__`))
+  // Passages notés sur la maison ou ses logements : rappelés avant de la supprimer.
+  const passages = Object.entries(h).filter(([k, e]) => e && (k === house.id || k.startsWith(`${house.id}__`))).map(([, e]) => e)
 
   return (
     <Sheet
@@ -456,7 +459,7 @@ export default function HouseSheet({ tour, house, state, year, user, onClose, on
         <button type="button" className="btn-address" onClick={() => setFixing(true)}>✏️ Adresse fausse ? La corriger</button>
       ))}
       {!unit && !naming && !askUnits && !fixing && (
-        <RemoveHouse tour={tour} house={house} user={user} year={year} locked={hasPassage} asking={removing} onAsk={setRemoving} onDone={onClose} />
+        <RemoveHouse tour={tour} house={house} user={user} passages={passages} asking={removing} onAsk={setRemoving} onDone={onClose} />
       )}
     </Sheet>
   )

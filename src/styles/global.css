@@ -1053,8 +1053,6 @@ body.immersive .main { margin: 0 !important; padding: 0 !important; }
 /* Vrai bouton, bien visible, comme « Corriger le nombre de logements », mais en rouge. */
 .btn-remove { width: 100%; min-height: 48px; font-weight: 700; font-size: 1rem; background: #fdecea; color: #b91c1c; border: 2px solid #b91c1c; border-radius: 12px; }
 .btn-remove:hover { background: #f9d9d5; }
-.btn-remove:disabled { background: var(--card); color: var(--muted); border-color: var(--border); opacity: .8; cursor: not-allowed; }
-.remove-house { display: flex; flex-direction: column; gap: .3rem; }
 .address-fix { padding: .7rem; border: 1px solid var(--border); border-radius: 12px; background: var(--card); gap: .5rem; }
 .address-fix-fields { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; }
 .address-fix-fields label { min-width: 0; }
@@ -1449,3 +1447,4 @@ a, button, input, select, textarea, label, summary { touch-action: manipulation;
 .dup-option.on { border-color: var(--brand); background: #fff; }
 .dup-option input { flex: 0 0 auto; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--brand); }
 @media (max-width: 560px) { .dup-cols { grid-template-columns: 1fr; } }
+.remove-warn { margin: 0; padding: .45rem .6rem; border-radius: 10px; background: #fde8e8; color: #8a1414; font-weight: 700; font-size: .9rem; }
