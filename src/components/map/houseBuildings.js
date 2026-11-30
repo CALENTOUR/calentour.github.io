@@ -156,8 +156,9 @@ export function splitBuilding(ring, points) {
 }
 
 // --- Immeuble : le bâtiment coupé en parts autour de son centre, comme un camembert
-// qui garde la forme du bâtiment, une part par logement, de la couleur de son état. ---
-const PIE_ORDER = ['given', 'again', 'refused', 'empty', 'todo']
+// qui garde la forme du bâtiment, une part par logement, de la couleur de son état.
+// Les parts suivent l'ordre des logements de la fiche : le 1 part de midi, puis le 2,
+// le 3… dans le sens des aiguilles d'une montre ; chaque part porte son numéro. ---
 const PIE_GAP = 0.9 // chaque part un peu rétrécie : on voit les traits entre logements
 function shrinkBy(ring, k) {
   const n = ring.length - 1 || 1
@@ -190,7 +191,6 @@ export function pieSlices(ring, statuses) {
   return parts
 }
 const pieStatuses = (h) => String(h.properties.unitSt ?? '').split(',').filter(Boolean)
-  .sort((a, b) => PIE_ORDER.indexOf(a) - PIE_ORDER.indexOf(b))
 
 // Bâtiments colorés des maisons (`houses` : entités de la couche des pastilles).
 // Un bâtiment partagé par plusieurs adresses est coupé en parts, chacune de la
@@ -234,7 +234,7 @@ export function litHouses(map, houses, selectedId = null) {
       type: 'Feature',
       labelRing: f.geometry.coordinates[0],
       properties: {
-        ...f.properties, piece: k,
+        ...f.properties, piece: k, unit: k + 1,
         // Même touché, chaque logement garde sa couleur (l'anneau violet montre la sélection).
         color: (h.properties.focus || selected ? LIT_COLORS : PALE)[statuses[k]] ?? LIT_COLORS.todo,
       },
@@ -354,15 +354,62 @@ function placeNumbers(map) {
   setGeoJSON(map, 'lit-numbers', { type: 'FeatureCollection', features })
 }
 
+// Numéro d'un logement : vers l'extérieur de sa part, loin du centre où sont déjà écrits
+// le numéro de la maison et « 4/9 log. », mais assez loin des bords pour tenir dedans.
+// Renvoie ce point et la taille de texte (px, au zoom 16) qui tient dans la part.
+function unitLabel(f) {
+  const ring = f.geometry.coordinates[0]
+  const L = toLocal(ring[0][1])
+  const r = ring.map(L.to)
+  const c = L.to(labelPoint(f.labelRing))
+  let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity
+  for (const [x, y] of r) { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y) }
+  const spots = []
+  const N = 10
+  for (let i = 0; i <= N; i++) {
+    for (let j = 0; j <= N; j++) {
+      const x = w + ((e - w) * i) / N, y = s + ((n - s) * j) / N
+      if (inRing(r, x, y)) spots.push([x, y, edgeDistance(r, x, y, 1), Math.hypot(x - c[0], y - c[1])])
+    }
+  }
+  if (!spots.length) return null
+  // Parmi les points où le chiffre tient presque aussi bien qu'au mieux, le plus éloigné du centre.
+  const maxD = Math.max(...spots.map((p) => p[2]))
+  let best = null
+  for (const p of spots) if (p[2] >= maxD * 0.7 && (!best || p[3] > best[3])) best = p
+  const room = best[2]
+  // Rayon libre « room » (en degrés de latitude) : le chiffre (≈ 0,62 de la taille par
+  // caractère, une ligne de haut) doit tenir dans le cercle de ce rayon.
+  const chars = String(f.properties.unit).length
+  const m = room * M_PER_DEG * 1.8
+  const pxPerM16 = (512 * 2 ** 16) / (40075016.686 * Math.cos((ring[0][1] * Math.PI) / 180))
+  const fit = Math.min(m / (0.62 * chars), m) * pxPerM16
+  return { point: L.from(best.slice(0, 2)), fit: Math.round(fit * 100) / 100 }
+}
+
 function setNumberBases(map, features) {
-  numberBases.set(map, features.filter((f) => (f.properties.num || f.properties.tag) && !f.properties.piece).map((f) => ({
+  const bases = features.filter((f) => (f.properties.num || f.properties.tag) && !f.properties.piece).map((f) => ({
     properties: {
       houseId: f.properties.houseId, num: f.properties.num, tag: f.properties.tag ? `${f.properties.tag} log.` : '',
       order: f.properties.order ?? 0, focus: f.properties.focus ?? 1, fit: fitAt16(f),
     },
     point: labelPoint(f.labelRing ?? f.geometry.coordinates[0]),
     roof: (Number(f.properties.height) || 6) + 0.6,
-  })))
+  }))
+  for (const f of features) {
+    if (!f.properties.unit) continue
+    const u = unitLabel(f)
+    if (!u) continue
+    bases.push({
+      properties: {
+        houseId: f.properties.houseId, num: '', tag: '', unit: String(f.properties.unit),
+        order: f.properties.order ?? 0, focus: f.properties.focus ?? 1, fit: u.fit,
+      },
+      point: u.point,
+      roof: (Number(f.properties.height) || 6) + 0.6,
+    })
+  }
+  numberBases.set(map, bases)
 }
 
 // Logements faits sur total (« 4/9 log. ») : écrits en blanc sur une étiquette foncée,
@@ -388,6 +435,16 @@ export const UNITS_SIZE = ['interpolate', ['linear'], ['zoom'], 16, 11, 18, 13, 
 const SIZE_BY_ZOOM = [[16, 13], [17, 16], [18, 19], [19, 21], [20, 22], [22, 22]]
 export const NUMBER_SIZE = ['interpolate', ['linear'], ['zoom'],
   ...SIZE_BY_ZOOM.flatMap(([z, px]) => [z, ['max', 11, ['min', px, ['*', ['get', 'fit'], 2 ** (z - 16)]]]])]
+
+// Numéros des logements : plus petits que celui de la maison, et seulement quand la part
+// est assez grande à l'écran pour qu'on les lise (sinon ils apparaissent en zoomant).
+const UNIT_SIZE_BY_ZOOM = [[16, 10], [17, 12], [18, 14], [19, 16], [20, 17], [22, 17]]
+const UNIT_MIN = 9
+const unitPx = (z) => ['*', ['get', 'fit'], 2 ** (z - 16)]
+export const UNIT_NUMBER_SIZE = ['interpolate', ['linear'], ['zoom'],
+  ...UNIT_SIZE_BY_ZOOM.flatMap(([z, px]) => [z, ['case', ['>=', unitPx(z), UNIT_MIN], ['max', 10, ['min', px, unitPx(z)]], 0]])]
+const UNIT_OPACITY = ['interpolate', ['linear'], ['zoom'],
+  ...UNIT_SIZE_BY_ZOOM.flatMap(([z]) => [z, ['case', ['<', unitPx(z), UNIT_MIN], 0, ['>', ['get', 'focus'], 0], 1, 0.45]])]
 
 function watchCamera(map) {
   let timer = 0, last = 0, tilted = false
@@ -429,6 +486,18 @@ export function drawLitHouses(map, features) {
     },
     paint: { 'text-color': '#1f2a24', 'text-halo-color': '#ffffff', 'text-halo-width': 2, 'text-opacity': ['case', ['>', ['get', 'focus'], 0], 1, 0.45] },
   })
+  // Numéro de chaque logement dans sa part : blanc sur contour foncé, plus petit, pour ne
+  // pas le confondre avec le numéro de la maison. Placé sous le numéro de la maison et
+  // « 4/9 log. » : s'il les touche, il s'efface et revient en zoomant.
+  map.addLayer({
+    id: 'lit-unit-numbers', type: 'symbol', source: 'lit-numbers', minzoom: 16, filter: ['has', 'unit'],
+    layout: {
+      'text-field': ['get', 'unit'], 'text-font': ['Noto Sans Bold'], 'text-size': UNIT_NUMBER_SIZE,
+      'text-padding': 0, 'text-allow-overlap': false, 'symbol-sort-key': ['-', 0, ['get', 'order']],
+      'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport',
+    },
+    paint: { 'text-color': '#ffffff', 'text-halo-color': '#1f2a24', 'text-halo-width': 1.6, 'text-opacity': UNIT_OPACITY },
+  }, 'lit-tags')
   addUnitsPill(map)
   map.addLayer({
     id: 'lit-units', type: 'symbol', source: 'lit-numbers', minzoom: 16, filter: ['!=', ['get', 'tag'], ''],
