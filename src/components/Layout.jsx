@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import OfflineBanner from './OfflineBanner'
 import WhatsNew from './WhatsNew'
 import Logo from './ui/Logo'
-import { IconCash, IconDashboard, IconFlag, IconMap, IconPie, IconSliders, IconTour } from './ui/Icons'
+import { IconCash, IconDashboard, IconFlag, IconMap, IconPie, IconSliders, IconTour, IconTrash } from './ui/Icons'
 import { useAuth } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
 import { IS_DEMO } from '../demo/demoInfo'
@@ -18,6 +18,7 @@ import { useToast } from './ui/Toast'
 import { loadSavedMissing, runMissingScan, useMissingBuildings } from '../lib/missingBuildings'
 import { loadSavedUncovered, useUncoveredHouses } from '../lib/uncoveredHouses'
 import { findDuplicates } from '../lib/duplicates'
+import { isUnchecked } from '../services/houseRemovals'
 
 const MEMBER_NAV = [
   { to: '/tournee', icon: <IconTour />, label: 'Ma tournée', short: 'Ma tournée', sub: 'rues et maisons' },
@@ -29,6 +30,7 @@ const ADMIN_NAV = [
   { to: '/admin/carte', icon: <IconMap />, tone: 'brand', label: 'Tournées', stat: (g, n) => `${n} binôme${n > 1 ? 's' : ''}` },
   { to: '/admin/dons', icon: <IconCash />, tone: 'ocre', label: 'Dons', stat: (g) => formatEuro(g.amount) },
   { to: '/admin/signalements', icon: <IconFlag />, tone: 'red', label: 'Signalements', short: 'Signaler', stat: (g, n, todo) => (todo.reports ? `${todo.reports} en attente` : 'aucun en attente'), badge: (todo) => todo.reports, badgeTitle: 'Signalements en attente' },
+  { to: '/admin/supprimees', icon: <IconTrash />, tone: 'red', label: 'Maisons supprimées', short: 'Supprimées', stat: (g, n, todo) => (todo.removed ? `${todo.removed} à vérifier` : 'aucune à vérifier'), badge: (todo) => todo.removed, badgeTitle: 'Maisons supprimées à vérifier' },
   { to: '/admin/reglages', icon: <IconSliders />, tone: 'blue', label: 'Réglages', stat: (g, n, todo) => {
     const k = todo.missing + todo.uncovered + todo.dups
     return k ? `${k} maison${k > 1 ? 's' : ''} à vérifier` : 'Accès, export'
@@ -44,7 +46,7 @@ export default function Layout() {
   // Maisons hors tournée : dernière analyse gardée sur l'appareil, ou onglet des réglages ouvert.
   const uncovered = useUncoveredHouses(isAdmin ? tours : null).rows.length
   const dups = useMemo(() => (isAdmin ? findDuplicates(tours, statesById).length : 0), [isAdmin, tours, statesById])
-  const todo = { missing, uncovered, dups, reports: reports.filter((r) => !r.done).length }
+  const todo = { missing, uncovered, dups, reports: reports.filter((r) => !r.done && r.page !== 'suppression').length, removed: (tours ?? []).reduce((n, t) => n + (t.removedHouses ?? []).filter(isUnchecked).length, 0) }
   useEffect(() => {
     if (!isAdmin || missingScan || !tours?.length) return undefined
     // Recherche gardée d'une visite à l'autre ; sinon elle est relancée, plus tard, pour

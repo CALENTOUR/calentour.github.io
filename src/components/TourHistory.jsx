@@ -32,16 +32,18 @@ export default function TourHistory({ tour }) {
     return (key) => {
       const [houseId, unitId] = key.split('__')
       const house = byId.get(houseId)
-      if (!house) return 'Maison retirée de la tournée'
+      if (!house) return tour.removedHouses?.find((x) => x.id === houseId) ? `${tour.removedHouses.find((x) => x.id === houseId).label} (supprimée)` : 'Maison retirée de la tournée'
       const unit = unitId ? house.units?.find((u) => u.id === unitId) : null
       return unitId ? `${house.label} · ${unit?.label ?? 'logement disparu'}` : `${house.label}${house.units?.length ? ' (avant immeuble)' : ''}`
     }
-  }, [tour.houses])
+  }, [tour.houses, tour.removedHouses])
 
   // Dons restés sur une habitation qui n'existe plus (immeuble remis en maison, maison retirée) :
   // le binôme ne peut plus les ouvrir, l'admin peut les annuler ici.
   const known = new Set(dwellings(tour).map((d) => d.key))
-  const lost = Object.entries(current).filter(([k, e]) => e?.s === 'given' && !known.has(k))
+  // Les maisons supprimées par un binôme ont leur onglet (« Maisons supprimées ») : pas ici.
+  const removedIds = new Set((tour.removedHouses ?? []).map((x) => x.id))
+  const lost = Object.entries(current).filter(([k, e]) => e?.s === 'given' && !known.has(k) && !removedIds.has(k.split('__')[0]))
   const cancelLost = (key, e) => {
     if (!window.confirm(`Annuler le don de ${formatEuro(e.amount)} (${label(key)}) ?`)) return
     recordPassage({ year, tourId: tour.id, key, status: 'todo', user: profile })
