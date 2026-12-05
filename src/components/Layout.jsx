@@ -19,6 +19,7 @@ import { loadSavedMissing, runMissingScan, useMissingBuildings } from '../lib/mi
 import { loadSavedUncovered, useUncoveredHouses } from '../lib/uncoveredHouses'
 import { findDuplicates } from '../lib/duplicates'
 import { isUnchecked } from '../services/houseRemovals'
+import { useIsPhone } from '../hooks/useIsPhone'
 
 const MEMBER_NAV = [
   { to: '/tournee', icon: <IconTour />, label: 'Ma tournée', short: 'Ma tournée', sub: 'rues et maisons' },
@@ -32,9 +33,9 @@ const ADMIN_NAV = [
   { to: '/admin/signalements', icon: <IconFlag />, tone: 'red', label: 'Signalements', short: 'Signaler', stat: (g, n, todo) => (todo.reports ? `${todo.reports} en attente` : 'aucun en attente'), badge: (todo) => todo.reports, badgeTitle: 'Signalements en attente' },
   { to: '/admin/supprimees', icon: <IconTrash />, tone: 'red', label: 'Maisons supprimées', short: 'Supprimées', stat: (g, n, todo) => (todo.removed ? `${todo.removed} à vérifier` : 'aucune à vérifier'), badge: (todo) => todo.removed, badgeTitle: 'Maisons supprimées à vérifier' },
   { to: '/admin/reglages', icon: <IconSliders />, tone: 'blue', label: 'Réglages', stat: (g, n, todo) => {
-    const k = todo.missing + todo.uncovered + todo.dups
+    const k = todo.check
     return k ? `${k} maison${k > 1 ? 's' : ''} à vérifier` : 'Accès, export'
-  }, badge: (todo) => todo.missing + todo.uncovered + todo.dups },
+  }, badge: (todo) => todo.check },
 ]
 
 export default function Layout() {
@@ -46,9 +47,11 @@ export default function Layout() {
   // Maisons hors tournée : dernière analyse gardée sur l'appareil, ou onglet des réglages ouvert.
   const uncovered = useUncoveredHouses(isAdmin ? tours : null).rows.length
   const dups = useMemo(() => (isAdmin ? findDuplicates(tours, statesById).length : 0), [isAdmin, tours, statesById])
-  const todo = { missing, uncovered, dups, reports: reports.filter((r) => !r.done && r.page !== 'suppression').length, removed: (tours ?? []).reduce((n, t) => n + (t.removedHouses ?? []).filter(isUnchecked).length, 0) }
+  // « Maisons à vérifier » n'existe plus sur ordinateur (Dylan, 2026-12-05) : plus de pastille.
+  const phone = useIsPhone()
+  const todo = { check: phone ? missing + uncovered + dups : 0, reports: reports.filter((r) => !r.done && r.page !== 'suppression').length, removed: (tours ?? []).reduce((n, t) => n + (t.removedHouses ?? []).filter(isUnchecked).length, 0) }
   useEffect(() => {
-    if (!isAdmin || missingScan || !tours?.length) return undefined
+    if (!isAdmin || !phone || missingScan || !tours?.length) return undefined
     // Recherche gardée d'une visite à l'autre ; sinon elle est relancée, plus tard, pour
     // laisser les cartes de la page se charger d'abord.
     let later = 0
@@ -58,7 +61,7 @@ export default function Layout() {
       loadSavedMissing().then((known) => { if (!known && !off) later = setTimeout(() => runMissingScan(tours), 20000) })
     }, 6000)
     return () => { off = true; clearTimeout(timer); clearTimeout(later) }
-  }, [isAdmin, missingScan, tours?.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isAdmin, phone, missingScan, tours?.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const global = useMemo(() => (isAdmin ? globalStats(tours, statesById) : null), [isAdmin, tours, statesById])
   const nav = isAdmin ? ADMIN_NAV : MEMBER_NAV
   // Côté admin, les nouvelles maisons sont vérifiées toutes seules : d'abord avec la BDNB

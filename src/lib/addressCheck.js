@@ -188,6 +188,8 @@ export function uncoveredBuildings(tours, buildings) {
     for (const h of t.houses ?? []) {
       houses.push(h)
       if (h.banId) taken.add(h.banId)
+      // Maison déplacée par un binôme : son ancien bâtiment ne devient pas « hors tournée ».
+      if (h.relocated?.from?.bdnb) taken.add(h.relocated.from.bdnb)
     }
     for (const id of t.skipBan ?? []) taken.add(id)
     // Maisons supprimées par un binôme, en attente d'un admin : pas rajoutées entre-temps.

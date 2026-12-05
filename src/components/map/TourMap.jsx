@@ -284,7 +284,7 @@ export default function TourMap({ tours, statesById, focusPieceId = null, focusT
         drawLitHouses(map, features)
       }
       map.setLayoutProperty('lit-houses', 'visibility', on ? 'visible' : 'none')
-      for (const id of ['lit-tags', 'lit-units', 'lit-unit-numbers']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
+      for (const id of ['lit-tags', 'lit-tags-focus', 'lit-units', 'lit-unit-numbers']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
       const key = [...lit].sort().join(',')
       if (key !== litSig.current.lit) {
         litSig.current.lit = key

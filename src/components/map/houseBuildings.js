@@ -430,11 +430,13 @@ export function addUnitsPill(map) {
 }
 export const UNITS_SIZE = ['interpolate', ['linear'], ['zoom'], 16, 11, 18, 13, 20, 15]
 
-// Taille selon le zoom, réduite si la maison est trop petite à l'écran pour la contenir
-// (jamais sous 11 px, sinon illisible).
-const SIZE_BY_ZOOM = [[16, 13], [17, 16], [18, 19], [19, 21], [20, 22], [22, 22]]
+// Taille selon le zoom, réduite si la maison est trop petite à l'écran pour la contenir,
+// mais jamais sous un minimum lisible sur téléphone (avant : 11 px, des numéros
+// minuscules sur les petites maisons et celles sans bâtiment sur le plan).
+const SIZE_BY_ZOOM = [[16, 14], [17, 17], [18, 19], [19, 21], [20, 22], [22, 22]]
+const NUMBER_MIN = [[16, 13], [17, 15], [18, 16], [19, 16], [20, 16], [22, 16]]
 export const NUMBER_SIZE = ['interpolate', ['linear'], ['zoom'],
-  ...SIZE_BY_ZOOM.flatMap(([z, px]) => [z, ['max', 11, ['min', px, ['*', ['get', 'fit'], 2 ** (z - 16)]]]])]
+  ...SIZE_BY_ZOOM.flatMap(([z, px], i) => [z, ['max', NUMBER_MIN[i][1], ['min', px, ['*', ['get', 'fit'], 2 ** (z - 16)]]]])]
 
 // Numéros des logements : plus petits que celui de la maison, et seulement quand la part
 // est assez grande à l'écran pour qu'on les lise (sinon ils apparaissent en zoomant).
@@ -473,19 +475,19 @@ export function drawLitHouses(map, features) {
     },
   }, map.getLayer('houses') ? 'houses' : undefined) // sous les pastilles, pour que le nombre de logements reste visible
   // Numéro de la maison au milieu de son bâtiment ; pour un immeuble, logements faits
-  // sur total (« 2/4 ») en dessous. Deux numéros qui se chevauchent : le plus urgent
-  // reste, l'autre revient en zoomant.
-  map.addLayer({
-    id: 'lit-tags', type: 'symbol', source: 'lit-numbers', minzoom: 16,
-    layout: {
-      'text-field': ['get', 'num'], 'text-font': ['Noto Sans Bold'], 'text-size': NUMBER_SIZE,
-      // Immeuble : le numéro au-dessus du centre du toit, l'étiquette des logements en dessous.
-      'text-anchor': ['case', ['==', ['get', 'tag'], ''], 'center', 'bottom'], 'text-padding': 1,
-      'text-allow-overlap': false, 'symbol-sort-key': ['-', 0, ['get', 'order']],
-      'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport',
-    },
-    paint: { 'text-color': '#1f2a24', 'text-halo-color': '#ffffff', 'text-halo-width': 2, 'text-opacity': ['case', ['>', ['get', 'focus'], 0], 1, 0.45] },
+  // sur total (« 2/4 ») en dessous. Les maisons de la rue choisie gardent toujours leur
+  // numéro, même serré contre celui du voisin (avant, l'un des deux disparaissait et
+  // la maison restait sans numéro). Celles des autres rues s'effacent si elles gênent.
+  const tagLayout = (overlap) => ({
+    'text-field': ['get', 'num'], 'text-font': ['Noto Sans Bold'], 'text-size': NUMBER_SIZE,
+    // Immeuble : le numéro au-dessus du centre du toit, l'étiquette des logements en dessous.
+    'text-anchor': ['case', ['==', ['get', 'tag'], ''], 'center', 'bottom'], 'text-padding': 1,
+    'text-allow-overlap': overlap, 'symbol-sort-key': ['-', 0, ['get', 'order']],
+    'text-pitch-alignment': 'viewport', 'text-rotation-alignment': 'viewport',
   })
+  const tagPaint = { 'text-color': '#1f2a24', 'text-halo-color': '#ffffff', 'text-halo-width': 2, 'text-opacity': ['case', ['>=', ['get', 'focus'], 1], 1, 0.45] }
+  map.addLayer({ id: 'lit-tags', type: 'symbol', source: 'lit-numbers', minzoom: 16, filter: ['all', ['!', ['has', 'unit']], ['<', ['get', 'focus'], 1]], layout: tagLayout(false), paint: tagPaint })
+  map.addLayer({ id: 'lit-tags-focus', type: 'symbol', source: 'lit-numbers', minzoom: 16, filter: ['all', ['!', ['has', 'unit']], ['>=', ['get', 'focus'], 1]], layout: tagLayout(true), paint: tagPaint })
   // Numéro de chaque logement dans sa part : blanc sur contour foncé, plus petit, pour ne
   // pas le confondre avec le numéro de la maison. Placé sous le numéro de la maison et
   // « 4/9 log. » : s'il les touche, il s'efface et revient en zoomant.

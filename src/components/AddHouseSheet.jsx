@@ -59,7 +59,7 @@ export default function AddHouseSheet({ tour, point, onAdd, onOpen, onMove, onCl
         <div className="stack">
           {canMove ? (
             <>
-              <p className="small">Elle est mal placée (en face, sur un autre bâtiment) ? Déplace-la ici. Elle garde son statut, ses dons et son commentaire. Les admins sont prévenus et peuvent annuler.</p>
+              <p className="small">Elle est mal placée (en face, sur un autre bâtiment) ? Déplace-la ici. Elle garde son statut, ses dons et son commentaire.</p>
               <button type="button" className="btn-primary btn-big" onClick={() => { onClose(); onMove(same.house, point) }}>📍 Oui, déplacer le {same.house.number || same.house.label} ici</button>
               {onOpen && <button type="button" className="btn-big" onClick={() => { onClose(); onOpen(same.house) }}>Non, elle est bien placée : l’ouvrir</button>}
             </>
