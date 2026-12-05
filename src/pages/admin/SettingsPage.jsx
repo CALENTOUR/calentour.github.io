@@ -135,13 +135,8 @@ export default function SettingsPage() {
         </div>
       ) : (
       <>
-      {!phone && <div className="segmented settings-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === 'general'} className={tab === 'general' ? 'on' : ''} onClick={() => setTab('general')}>Général</button>
-        <button type="button" role="tab" aria-selected={tab === 'missing'} className={tab === 'missing' ? 'on' : ''} onClick={() => setTab('missing')}>
-          Maisons à vérifier{missingCount + uncoveredCount + dupCount ? <span className="tab-count">{missingCount + uncoveredCount + dupCount}</span> : null}
-        </button>
-      </div>}
-      {tab === 'missing' ? (
+      {/* Ordinateur : plus d’onglet « Maisons à vérifier » (Dylan, 2026-12-05) ; il reste sur téléphone. */}
+      {phone && tab === 'missing' ? (
         <div className="stack-lg">
           <div className="segmented settings-tabs sub-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={sub === 'dups'} className={sub === 'dups' ? 'on' : ''} onClick={() => setSub('dups')}>

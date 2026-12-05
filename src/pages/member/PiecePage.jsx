@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import TourMap, { buildingStatus, tourPoints } from '../../components/map/TourMap'
 import { fitPoints } from '../../components/map/useMapLibre'
 import MapLegend from '../../components/map/MapLegend'
+import MapFilter, { matchesFilter, useMapFilter } from '../../components/map/MapFilter'
 import AddHouseSheet from '../../components/AddHouseSheet'
 import HouseSheet from '../../components/HouseSheet'
 import NoTour from '../../components/NoTour'
@@ -20,8 +21,10 @@ import { saveTour } from '../../services/tours'
 import { moveHouse } from '../../services/houseMoves'
 
 // Place laissée autour des rues quand la carte se cadre : sous les onglets des
-// rues en haut, au-dessus du panneau du bas.
-const FIT_PADDING = { top: 70, bottom: 50, left: 30, right: 90 }
+// rues en haut, au-dessus du bouton « Quitter la carte » en bas, à gauche des boutons.
+const FILTER_NOTE = { todo: 'à faire', again: 'à repasser', both: 'à faire ou à repasser' }
+
+const FIT_PADDING = { top: 70, bottom: 90, left: 30, right: 90 }
 
 // « Ma tournée » en vue carte : carte 3D plein écran, un encart en haut avec le
 // village et la rue en cours (on change de rue en la touchant). À droite, un petit
@@ -51,7 +54,15 @@ export default function PiecePage() {
     () => (tour ? sortHouses(tour.houses.filter((x) => (focus ? x.pieceId === focus : true)), tour.pieces) : []),
     [tour, focus],
   )
-  const tours = useMemo(() => (tour ? [tour] : []), [tour])
+  // Filtre de la carte (tout, à faire, à repasser, les deux) : les autres maisons
+  // disparaissent de la carte. La maison ouverte reste affichée jusqu'à sa fermeture.
+  const [filter, setFilter] = useMapFilter()
+  const tours = useMemo(() => {
+    if (!tour) return []
+    if (filter === 'all') return [tour]
+    return [{ ...tour, houses: tour.houses.filter((x) => x.id === openHouseId || matchesFilter(x, state?.h ?? {}, filter)) }]
+  }, [tour, state, filter, openHouseId])
+  const shown = filter === 'all' ? null : (tours[0]?.houses ?? []).filter((x) => x.id !== openHouseId && (!focus || x.pieceId === focus)).length
   const statesById = useMemo(() => (tour ? { [tour.id]: state } : {}), [tour, state])
   const labels = useMemo(() => pieceLabels(tour), [tour])
   const village = focus ? labels[focus]?.village : null
@@ -98,7 +109,7 @@ export default function PiecePage() {
     .catch((err) => toast(`Ajout impossible : ${err.message}`))
   // Maison mal placée (en face de son bâtiment) : elle vient ici avec tout son historique.
   const relocate = (house, point) => {
-    const { moved, done } = moveHouse({ tour, house, point, user, year })
+    const { moved, done } = moveHouse({ tour, house, point, user })
     done.catch((err) => toast(`Déplacement impossible : ${err.message}`))
     toast(`📍 ${house.label} déplacée ici`)
     goTo(moved)
@@ -145,9 +156,16 @@ export default function PiecePage() {
         <span className="chip-pct" title="Maisons restantes">{chipCount(ps.total - ps.done, ps.total)}</span>
       </button>
 
+      {shown !== null && !openHouse && !listOpen && !newPoint && (
+        <button type="button" className="map-filter-note" onClick={() => setFilter('all')} title="Afficher toutes les maisons">
+          {shown ? `${shown} maison${shown > 1 ? 's' : ''}` : 'Aucune maison'} {FILTER_NOTE[filter]} <span aria-hidden="true">✕</span>
+        </button>
+      )}
+
       {adding && <div className="map-note map-note-action">Touche l’endroit de la maison sur la carte <button type="button" className="btn-sm" onClick={() => setAdding(false)}>Annuler</button></div>}
 
       <div className="map-side">
+        <MapFilter value={filter} onChange={setFilter} hidden={Boolean(openHouse || listOpen || newPoint)} />
         <MapLegend hidden={Boolean(openHouse || listOpen || newPoint)} />
         <button type="button" className="mini-pie" onClick={() => setListOpen(true)} aria-label={`${formatPercent(ps.progress)} fait, ouvrir la liste des maisons`} title="Liste des maisons">
           <ProgressRing value={ps.progress} size={58} stroke={7} color="var(--green)">
