@@ -137,6 +137,10 @@ export default function PiecePage() {
         showMe
         streetLabels
         selectedHouseId={openHouse?.id ?? null}
+        // Ajout ou déplacement d'une maison : le plan peut être décalé par rapport au vrai
+        // bâtiment, on impose la photo satellite le temps de toucher le toit, puis on revient
+        // au fond choisi par le binôme (rien n'est enregistré).
+        forceLook={adding || newPoint ? 'satellite' : null}
         onHouseClick={adding ? undefined : (p) => { if (Date.now() - closedAt.current < 800) return; const house = tour.houses.find((x) => x.id === p.houseId); if (!house) return; if (focus && house.pieceId !== focus) choosePiece(house.pieceId, { keep: true }); goTo(house) }}
         onMapClick={onMapClick}
         autoFit={!keepView}
@@ -162,7 +166,7 @@ export default function PiecePage() {
         </button>
       )}
 
-      {adding && <div className="map-note map-note-action">Touche l’endroit de la maison sur la carte <button type="button" className="btn-sm" onClick={() => setAdding(false)}>Annuler</button></div>}
+      {adding && <div className="map-note map-note-action" role="status"><span>🛰️ <strong>Vue satellite activée</strong> : touche le vrai toit de la maison sur la photo (le plan peut être décalé).</span> <button type="button" className="btn-sm" onClick={() => setAdding(false)}>Annuler</button></div>}
 
       <div className="map-side">
         <MapFilter value={filter} onChange={setFilter} hidden={Boolean(openHouse || listOpen || newPoint)} />
