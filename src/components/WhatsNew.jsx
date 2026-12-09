@@ -5,17 +5,13 @@ import Sheet from './ui/Sheet'
 // mise à jour : changer `id` et remplacer les listes (le message réapparaît
 // alors une fois chez chacun).
 export const NEWS = {
-  id: '2026-12-05',
+  id: '2026-12-09',
   title: 'Quoi de neuf ?',
   member: [
-    ['🔽', 'Filtrer la carte', 'Sur la carte, le nouveau bouton en entonnoir (au-dessus des couleurs) choisit les maisons affichées : toutes, seulement celles à faire, seulement celles à repasser, ou les deux. Le bandeau noir en haut rappelle le filtre : touche-le pour tout réafficher.'],
-    ['🔢', 'Numéros plus lisibles', 'Les numéros des petites maisons ne sont plus minuscules, et une maison de ta rue garde toujours son numéro, même collée à sa voisine.'],
-    ['📍', 'Maison déplacée', 'Quand tu replaces une maison mal placée, plus rien n’est envoyé aux admins : c’est fait, tout simplement.'],
+    ['🛰️', 'Vue satellite pour placer une maison', 'Quand tu touches ＋🏠 pour ajouter ou déplacer une maison, la carte passe toute seule en photo satellite : touche le vrai toit, le plan peut être décalé. Ton fond de carte habituel revient ensuite.'],
   ],
   admin: [
-    ['🧹', 'Réglages simplifiés', 'Sur ordinateur, l’onglet « Maisons à vérifier » et sa pastille ont disparu. Il reste disponible sur téléphone, dans Réglages.'],
-    ['📍', 'Maisons déplacées', 'Un binôme qui replace une maison mal placée ne crée plus de signalement, et l’ancien bâtiment ne revient plus en « maison à vérifier ».'],
-    ['🔽', 'Filtre de la carte des binômes', 'Les binômes peuvent n’afficher que les maisons à faire, à repasser, ou les deux.'],
+    ['🛰️', 'Vue satellite pour les binômes', 'Quand un binôme ajoute ou déplace une maison, sa carte passe toute seule en photo satellite pour qu’il touche le vrai toit, puis revient à son fond habituel.'],
   ],
 }
 

@@ -446,7 +446,7 @@ export default function TourMap({ tours, statesById, focusPieceId = null, focusT
           <strong>Choisis ton fond de carte</strong>
           <div className="look-options">
             {LOOKS.map((l) => (
-              <button key={l.id} type="button" className={`look-option look-${l.id}${l.id === look ? ' on' : ''}`} onClick={() => { setLook(l.id); setLookOpen(false) }}>
+              <button key={l.id} type="button" className={`look-option look-${l.id}${l.id === look ? ' on' : ''}`} onClick={() => { if (forceLook) setLookPick(l.id); else setLook(l.id); setLookOpen(false) }}>
                 <i className="look-thumb" />{l.label}
               </button>
             ))}
