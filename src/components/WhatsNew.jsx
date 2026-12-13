@@ -5,13 +5,13 @@ import Sheet from './ui/Sheet'
 // mise à jour : changer `id` et remplacer les listes (le message réapparaît
 // alors une fois chez chacun).
 export const NEWS = {
-  id: '2026-12-13',
+  id: '2026-12-13b',
   title: 'Quoi de neuf ?',
   member: [
-    ['🔁', '« À repasser » devient « Absent »', 'Le bouton s’appelle maintenant « Absent » (même couleur orange). Les absents comptent dans l’avancement : quand il ne reste plus rien à faire, ta tournée est à 100 %. Leur nombre reste affiché en haut de « Ma tournée » si tu veux y retourner.'],
+    ['🔁', '« Absent / à repasser »', 'Le bouton orange s’appelle maintenant « Absent / à repasser » : personne n’a ouvert, ou on t’a dit de repasser. Ces maisons comptent dans l’avancement (plus de maison à faire = 100 %), et leur nombre reste affiché en haut de « Ma tournée » pour y retourner si tu peux.'],
   ],
   admin: [
-    ['🔁', '« À repasser » devient « Absent »', 'Le statut s’appelle maintenant « Absent » partout, et il compte dans l’avancement des tournées et du bilan : plus de maison à faire = 100 %. Le nombre d’absents reste affiché à part (tableau de bord, Dons, en haut de « Ma tournée »).'],
+    ['🔁', '« Absent / à repasser »', 'Le statut orange s’appelle maintenant « Absent / à repasser » partout. Il compte dans l’avancement des tournées et du bilan (plus de maison à faire = 100 %), et son nombre reste affiché à part (tableau de bord, Dons, en haut de « Ma tournée »).'],
   ],
 }
 

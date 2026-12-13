@@ -48,7 +48,7 @@ export default function DashboardPage() {
       <div className="tiles tiles-wide">
         <StatTile icon="🤝" label="Ont donné" value={formatPercent(g.giveRate)} sub={`${g.counts.given} dons sur les maisons visitées`} tone="green" />
         <StatTile icon="✋" label="Refus" value={formatPercent(g.refuseRate)} sub={`${g.counts.refused} refus · ${g.counts.empty} vides (hors taux)`} tone="red" />
-        <StatTile icon="🔁" label="Absents" value={formatPercent(g.againRate)} sub={`${g.counts.again} maisons`} tone="orange" />
+        <StatTile icon="🔁" label="Absents / à repasser" value={formatPercent(g.againRate)} sub={`${g.counts.again} maisons`} tone="orange" />
         <StatTile icon="📍" label="Par maison visitée" value={formatEuro(g.perVisit)} />
       </div>
 
@@ -57,7 +57,7 @@ export default function DashboardPage() {
         <div className="table-scroll">
           <table className="table">
             <thead>
-              <tr><th>#</th><th>Binôme</th><th>Avancement</th><th className="num">Dons</th><th className="num">Absents</th><th className="num">Refus/vides</th><th className="num">€/visite</th><th className="num">Collecté</th></tr>
+              <tr><th>#</th><th>Binôme</th><th>Avancement</th><th className="num">Dons</th><th className="num">Absents / à repasser</th><th className="num">Refus/vides</th><th className="num">€/visite</th><th className="num">Collecté</th></tr>
             </thead>
             <tbody>
               {g.perTour.map(({ tour, stats: s }, i) => (
@@ -101,7 +101,7 @@ function PhoneDashboard({ g, year, tours }) {
         <div className="phone-bar"><i style={{ width: `${Math.round(g.progress * 100)}%` }} /></div>
         <div className="phone-chips">
           <div className="pc-given"><strong>{g.counts.given}</strong><span>dons</span></div>
-          <div className="pc-again"><strong>{g.counts.again}</strong><span>absents</span></div>
+          <div className="pc-again"><strong>{g.counts.again}</strong><span>absents / à repasser</span></div>
           <div className="pc-todo"><strong>{g.counts.todo}</strong><span>à faire</span></div>
         </div>
       </section>
