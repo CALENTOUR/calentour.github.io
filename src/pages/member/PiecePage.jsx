@@ -22,7 +22,7 @@ import { moveHouse } from '../../services/houseMoves'
 
 // Place laissée autour des rues quand la carte se cadre : sous les onglets des
 // rues en haut, au-dessus du bouton « Quitter la carte » en bas, à gauche des boutons.
-const FILTER_NOTE = { todo: 'à faire', again: 'absentes', both: 'à faire ou absentes' }
+const FILTER_NOTE = { todo: 'à faire', again: 'absentes / à repasser', both: 'à faire ou absentes / à repasser' }
 
 const FIT_PADDING = { top: 70, bottom: 90, left: 30, right: 90 }
 
@@ -54,7 +54,7 @@ export default function PiecePage() {
     () => (tour ? sortHouses(tour.houses.filter((x) => (focus ? x.pieceId === focus : true)), tour.pieces) : []),
     [tour, focus],
   )
-  // Filtre de la carte (tout, à faire, absents, les deux) : les autres maisons
+  // Filtre de la carte (tout, à faire, absents / à repasser, les deux) : les autres maisons
   // disparaissent de la carte. La maison ouverte reste affichée jusqu'à sa fermeture.
   const [filter, setFilter] = useMapFilter()
   const tours = useMemo(() => {

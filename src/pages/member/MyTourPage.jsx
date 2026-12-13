@@ -34,7 +34,7 @@ export default function MyTourPage() {
           <div className="tour-head-left">
             <strong>{s.counts.todo}</strong>
             <span>maison{s.counts.todo > 1 ? 's' : ''} à faire</span>
-            {s.counts.again > 0 && <span className="tour-head-again">+ {s.counts.again} absent{s.counts.again > 1 ? 's' : ''}</span>}
+            {s.counts.again > 0 && <span className="tour-head-again">+ {s.counts.again} absent{s.counts.again > 1 ? 's' : ''} à repasser</span>}
           </div>
         </div>
         <StreetArt />
@@ -62,7 +62,7 @@ export default function MyTourPage() {
                 )}
                 <div className="sector-bar"><i style={{ width: `${Math.round(ps.progress * 100)}%` }} /></div>
                 <div className="small muted">
-                  {ps.done}/{ps.total} faites{ps.counts.again ? ` · ${ps.counts.again} absent${ps.counts.again > 1 ? 's' : ''}` : ''}{ps.amount ? ` · ${formatEuro(ps.amount)}` : ''}
+                  {ps.done}/{ps.total} faites{ps.counts.again ? ` · ${ps.counts.again} absent${ps.counts.again > 1 ? 's' : ''} à repasser` : ''}{ps.amount ? ` · ${formatEuro(ps.amount)}` : ''}
                 </div>
               </div>
               <span className="sector-go" aria-hidden="true">🗺️<small>Ouvrir</small></span>

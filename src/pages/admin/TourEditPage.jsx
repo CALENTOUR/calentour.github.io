@@ -164,7 +164,7 @@ export default function TourEditPage() {
           <div>
             <strong>{phoneStats.done} / {phoneStats.total} maisons</strong>
             <span className="small muted">{areas.length > 1 ? `${areas.length} secteurs` : areas[0]?.name ?? ''}</span>
-            <span className="small phone-tour-money">{formatEuro(phoneStats.amount)} · {phoneStats.counts.given} dons · {phoneStats.counts.again} absents</span>
+            <span className="small phone-tour-money">{formatEuro(phoneStats.amount)} · {phoneStats.counts.given} dons · {phoneStats.counts.again} absents à repasser</span>
           </div>
         </div>
       )}

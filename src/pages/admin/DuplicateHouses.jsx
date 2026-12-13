@@ -126,7 +126,7 @@ export default function DuplicateHouses() {
         <h2>Maisons en double</h2>
         <p className="small muted">
           Maisons ajoutées par un binôme (« Maison non répertoriée ») alors que la même adresse existait déjà tout près.
-          Les deux comptent séparément : l’une peut rester « à faire » ou « absent » alors que l’autre a donné.
+          Les deux comptent séparément : l’une peut rester « à faire » ou « absent / à repasser » alors que l’autre a donné.
           Fusionner garde la maison d’origine (adresse officielle), à la position choisie, avec le passage le plus avancé.
           Chaque fusion est notée dans l’historique de la tournée.
         </p>
