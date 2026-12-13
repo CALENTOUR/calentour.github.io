@@ -5,13 +5,13 @@ import Sheet from './ui/Sheet'
 // mise à jour : changer `id` et remplacer les listes (le message réapparaît
 // alors une fois chez chacun).
 export const NEWS = {
-  id: '2026-12-09',
+  id: '2026-12-13',
   title: 'Quoi de neuf ?',
   member: [
-    ['🛰️', 'Vue satellite pour placer une maison', 'Quand tu touches ＋🏠 pour ajouter ou déplacer une maison, la carte passe toute seule en photo satellite : touche le vrai toit, le plan peut être décalé. Ton fond de carte habituel revient ensuite.'],
+    ['🔁', 'Les maisons à repasser bien visibles', 'En haut de « Ma tournée », sous le nombre de maisons à faire, tu vois aussi combien il en reste à repasser. Ta tournée n’est à 100 % que quand il n’en reste plus aucune.'],
   ],
   admin: [
-    ['🛰️', 'Vue satellite pour les binômes', 'Quand un binôme ajoute ou déplace une maison, sa carte passe toute seule en photo satellite pour qu’il touche le vrai toit, puis revient à son fond habituel.'],
+    ['🔁', 'À repasser visible chez les binômes', 'En haut de « Ma tournée », les binômes voient aussi le nombre de maisons à repasser. Le pourcentage n’affiche plus jamais 100 % tant qu’il reste une maison à faire ou à repasser.'],
   ],
 }
 

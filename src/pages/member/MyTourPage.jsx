@@ -34,6 +34,7 @@ export default function MyTourPage() {
           <div className="tour-head-left">
             <strong>{s.counts.todo}</strong>
             <span>maison{s.counts.todo > 1 ? 's' : ''} à faire</span>
+            {s.counts.again > 0 && <span className="tour-head-again">+ {s.counts.again} à repasser</span>}
           </div>
         </div>
         <StreetArt />

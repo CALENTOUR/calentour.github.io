@@ -488,6 +488,7 @@ input:focus, select:focus { box-shadow: 0 0 0 3px var(--brand-soft); }
 .tour-head-left { align-items: flex-end; text-align: right; }
 .tour-head-left strong { font-size: 2.6rem; font-weight: 800; letter-spacing: -.04em; color: var(--blue); }
 .tour-head-left span { color: var(--muted); opacity: 1; }
+.tour-head-left .tour-head-again { color: #8a5f12; font-weight: 800; margin-top: .15rem; }
 .street-art { display: block; width: 100%; height: auto; margin-top: .4rem; }
 .sector-card { min-height: 78px; border-left: 4px solid var(--tour, var(--blue)); }
 .sector-count { border-radius: 8px; background: #e3ebf3; color: var(--blue); width: 60px; height: 60px; }
