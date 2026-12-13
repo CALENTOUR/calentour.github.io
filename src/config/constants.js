@@ -11,14 +11,15 @@ export const MAP_COLORS = { todo: '#3f77ad', given: '#4f8a4c', again: '#d39b2a',
 export const STATUSES = {
   todo: { key: 'todo', label: 'À faire', short: 'À faire', icon: '🏠', color: '#ffffff', stroke: '#2f5f8f' },
   given: { key: 'given', label: 'A donné', short: 'Don', icon: '💶', color: '#4f8a4c', stroke: '#2f5a2e' },
-  again: { key: 'again', label: 'À repasser', short: 'Repasser', icon: '🔁', color: '#d39b2a', stroke: '#8a5f12', hint: 'Absent ou « repassez »' },
+  again: { key: 'again', label: 'Absent', short: 'Absent', icon: '🔁', color: '#d39b2a', stroke: '#8a5f12', hint: 'Absent ou « repassez »' },
   refused: { key: 'refused', label: 'Refus', short: 'Refus', icon: '✋', color: '#b8432f', stroke: '#7a2a1d' },
   empty: { key: 'empty', label: 'Habitation vide', short: 'Vide', icon: '🚫', color: '#a8a294', stroke: '#5e5a50' },
 }
 export const STATUS_LIST = Object.values(STATUSES)
 export const RESULT_STATUSES = STATUS_LIST.filter((s) => s.key !== 'todo')
-// Une maison est "faite" quand il n'y a plus besoin d'y retourner.
-export const DONE_STATUSES = ['given', 'refused', 'empty']
+// Une maison est "faite" dès qu'elle n'est plus « à faire » : « absent » (clé again) compte
+// aussi dans l'avancement (choix de Dylan, 13/12/2026), mais reste affiché à part.
+export const DONE_STATUSES = ['given', 'again', 'refused', 'empty']
 
 export const PAYMENT_MODES = [
   { key: 'cash', label: 'Espèces', icon: '💶' },

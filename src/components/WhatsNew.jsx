@@ -8,10 +8,10 @@ export const NEWS = {
   id: '2026-12-13',
   title: 'Quoi de neuf ?',
   member: [
-    ['🔁', 'Les maisons à repasser bien visibles', 'En haut de « Ma tournée », sous le nombre de maisons à faire, tu vois aussi combien il en reste à repasser. Ta tournée n’est à 100 % que quand il n’en reste plus aucune.'],
+    ['🔁', '« À repasser » devient « Absent »', 'Le bouton s’appelle maintenant « Absent » (même couleur orange). Les absents comptent dans l’avancement : quand il ne reste plus rien à faire, ta tournée est à 100 %. Leur nombre reste affiché en haut de « Ma tournée » si tu veux y retourner.'],
   ],
   admin: [
-    ['🔁', 'À repasser visible chez les binômes', 'En haut de « Ma tournée », les binômes voient aussi le nombre de maisons à repasser. Le pourcentage n’affiche plus jamais 100 % tant qu’il reste une maison à faire ou à repasser.'],
+    ['🔁', '« À repasser » devient « Absent »', 'Le statut s’appelle maintenant « Absent » partout, et il compte dans l’avancement des tournées et du bilan : plus de maison à faire = 100 %. Le nombre d’absents reste affiché à part (tableau de bord, Dons, en haut de « Ma tournée »).'],
   ],
 }
 

@@ -378,7 +378,7 @@ export default function ToursMapPage() {
           </div>
           <div className="tour-float-stats">
             <div className="tf-given"><strong>{shownStats.counts.given}</strong><span>Dons</span></div>
-            <div className="tf-again"><strong>{shownStats.counts.again}</strong><span>À repasser</span></div>
+            <div className="tf-again"><strong>{shownStats.counts.again}</strong><span>Absents</span></div>
             <div className="tf-todo"><strong>{shownStats.counts.todo}</strong><span>À faire</span></div>
           </div>
           <Link to={`/admin/tournees/${selected.id}`} className="btn btn-primary btn-big tour-float-edit"><IconPencil width={18} height={18} />Modifier la tournée</Link>

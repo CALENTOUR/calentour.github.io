@@ -62,7 +62,7 @@ export default function DonsPage() {
       </div>
       {phone && (
         <div className="phone-chips-row" role="group" aria-label="Statut">
-          {[['given', 'Dons'], ['again', 'À repasser'], ['refused', 'Refus'], ['empty', 'Vides'], ['', 'Tous']].map(([k, label]) => (
+          {[['given', 'Dons'], ['again', 'Absents'], ['refused', 'Refus'], ['empty', 'Vides'], ['', 'Tous']].map(([k, label]) => (
             <button key={k || 'all'} type="button" className={filters.status === k ? 'on' : ''} aria-pressed={filters.status === k} onClick={() => setFilters((f) => ({ ...f, status: k }))}>{label}</button>
           ))}
         </div>
