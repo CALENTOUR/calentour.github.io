@@ -45,7 +45,7 @@ export default function MyStatsPage() {
       <CollectedCard stats={s} />
       <div className="tiles">
         <StatTile icon="🤝" label="Ont donné" value={formatPercent(s.giveRate)} sub="des maisons visitées" tone="green" />
-        <StatTile icon="🔁" label="À repasser" value={s.counts.again} tone="orange" />
+        <StatTile icon="🔁" label="Absents" value={s.counts.again} tone="orange" />
         <StatTile icon="📍" label="Par maison visitée" value={formatEuro(s.perVisit)} />
       </div>
       <LastDons tour={tour} state={state} year={year} user={user} />

@@ -3,13 +3,13 @@ import { LIT_COLORS } from './houseBuildings'
 import { dwellingKey } from '../../services/state'
 
 // Filtre de la carte du binôme : toutes les maisons, seulement celles à faire,
-// seulement celles à repasser, ou les deux. Le choix est gardé sur le téléphone.
+// seulement les absents, ou les deux. Le choix est gardé sur le téléphone.
 const KEY = 'calentour-map-filter'
 export const FILTERS = [
   { key: 'all', label: 'Toutes les maisons', colors: ['todo', 'given', 'again', 'refused'] },
   { key: 'todo', label: 'À faire', colors: ['todo'] },
-  { key: 'again', label: 'À repasser', colors: ['again'] },
-  { key: 'both', label: 'À faire et à repasser', colors: ['todo', 'again'] },
+  { key: 'again', label: 'Absents', colors: ['again'] },
+  { key: 'both', label: 'À faire et absents', colors: ['todo', 'again'] },
 ]
 const WANTED = { todo: ['todo'], again: ['again'], both: ['todo', 'again'] }
 

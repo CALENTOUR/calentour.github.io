@@ -5,13 +5,13 @@ import Sheet from './ui/Sheet'
 // mise à jour : changer `id` et remplacer les listes (le message réapparaît
 // alors une fois chez chacun).
 export const NEWS = {
-  id: '2026-12-09',
+  id: '2026-12-13',
   title: 'Quoi de neuf ?',
   member: [
-    ['🛰️', 'Vue satellite pour placer une maison', 'Quand tu touches ＋🏠 pour ajouter ou déplacer une maison, la carte passe toute seule en photo satellite : touche le vrai toit, le plan peut être décalé. Ton fond de carte habituel revient ensuite.'],
+    ['🔁', '« À repasser » devient « Absent »', 'Le bouton s’appelle maintenant « Absent » (même couleur orange). Les absents comptent dans l’avancement : quand il ne reste plus rien à faire, ta tournée est à 100 %. Leur nombre reste affiché en haut de « Ma tournée » si tu veux y retourner.'],
   ],
   admin: [
-    ['🛰️', 'Vue satellite pour les binômes', 'Quand un binôme ajoute ou déplace une maison, sa carte passe toute seule en photo satellite pour qu’il touche le vrai toit, puis revient à son fond habituel.'],
+    ['🔁', '« À repasser » devient « Absent »', 'Le statut s’appelle maintenant « Absent » partout, et il compte dans l’avancement des tournées et du bilan : plus de maison à faire = 100 %. Le nombre d’absents reste affiché à part (tableau de bord, Dons, en haut de « Ma tournée »).'],
   ],
 }
 

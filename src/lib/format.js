@@ -4,7 +4,14 @@ const dateTime = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyl
 
 export const formatEuro = (value) => euro.format(Number(value) || 0)
 export const formatInt = (value) => integer.format(Number(value) || 0)
-export const formatPercent = (value) => `${Math.round((Number(value) || 0) * 100)} %`
+// Jamais « 100 % » tant qu'il reste quelque chose (ni « 0 % » dès qu'il y a un début).
+export function formatPercent(value) {
+  const v = Number(value) || 0
+  let pct = Math.round(v * 100)
+  if (v < 1 && pct >= 100) pct = 99
+  if (v > 0 && pct <= 0) pct = 1
+  return `${pct} %`
+}
 
 export function formatDate(value) {
   if (!value) return ''

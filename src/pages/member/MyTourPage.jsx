@@ -34,6 +34,7 @@ export default function MyTourPage() {
           <div className="tour-head-left">
             <strong>{s.counts.todo}</strong>
             <span>maison{s.counts.todo > 1 ? 's' : ''} à faire</span>
+            {s.counts.again > 0 && <span className="tour-head-again">+ {s.counts.again} absent{s.counts.again > 1 ? 's' : ''}</span>}
           </div>
         </div>
         <StreetArt />
@@ -48,7 +49,7 @@ export default function MyTourPage() {
             {v && <h2 className="sector-group-title">{v}<span className="chip-pct">{todoIn(v) || '✓'}</span></h2>}
         {pieces.map((p) => {
           const ps = s.byPiece[p.id]
-          const done = ps.total > 0 && !ps.counts.todo && !ps.counts.again
+          const done = ps.total > 0 && !ps.counts.todo
           return (
             <Link key={p.id} to={`${base}/${p.id}`} className={`sector-card${done ? ' sector-done' : ''}`} style={{ '--tour': tour.color }}>
               <div className="sector-count">
@@ -61,7 +62,7 @@ export default function MyTourPage() {
                 )}
                 <div className="sector-bar"><i style={{ width: `${Math.round(ps.progress * 100)}%` }} /></div>
                 <div className="small muted">
-                  {ps.done}/{ps.total} faites{ps.counts.again ? ` · ${ps.counts.again} à repasser` : ''}{ps.amount ? ` · ${formatEuro(ps.amount)}` : ''}
+                  {ps.done}/{ps.total} faites{ps.counts.again ? ` · ${ps.counts.again} absent${ps.counts.again > 1 ? 's' : ''}` : ''}{ps.amount ? ` · ${formatEuro(ps.amount)}` : ''}
                 </div>
               </div>
               <span className="sector-go" aria-hidden="true">🗺️<small>Ouvrir</small></span>
