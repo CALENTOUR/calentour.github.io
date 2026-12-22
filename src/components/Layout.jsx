@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import OfflineBanner from './OfflineBanner'
+import RefreshButton from './RefreshButton'
 import WhatsNew from './WhatsNew'
 import Logo from './ui/Logo'
 import { IconCash, IconDashboard, IconFlag, IconMap, IconPie, IconSliders, IconTour, IconTrash } from './ui/Icons'
@@ -98,6 +99,7 @@ export default function Layout() {
         <div className="brand"><Logo size={30} className="brand-mark" /><strong className="wordmark">Calen<span>Tour</span></strong> <span className="brand-year">{year}</span></div>
         <div className="topbar-right">
           {IS_DEMO && <button type="button" className="btn-sm btn-ghost" onClick={resetDemo} title="Réinitialiser la démo">↺ <span className="hide-mobile">Réinitialiser la démo</span></button>}
+          {!isAdmin && <RefreshButton />}
           <span className="who small hide-mobile">{profile?.name}</span>
           <button type="button" className="btn-sm btn-ghost" onClick={logout}>Quitter</button>
         </div>

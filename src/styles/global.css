@@ -1400,8 +1400,32 @@ a, button, input, select, textarea, label, summary { touch-action: manipulation;
 .don-box.don-replace { border-color: #e5b8ae; border-left-color: var(--red, #b8432f); background: #fbefec; }
 .don-twin { gap: .35rem; font-size: 1rem; }
 .don-saved { display: flex; flex-direction: column; align-items: center; gap: .2rem; width: 100%; padding: 1.1rem .8rem; border: 0; border-radius: 14px; background: var(--green, #4f8a4c); color: #fff; font-size: 1.15rem; animation: don-saved-in .18s ease-out; }
-.don-confirm { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .9rem .8rem; border: 2px solid var(--green, #4f8a4c); border-radius: 14px; background: #f3f8f1; text-align: center; }
+/* Confirmation d'un don : une question en orange, bien différente du « ✓ enregistrés » vert qui suit. */
+.don-confirm { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .8rem .8rem .9rem; border: 3px dashed var(--orange, #d39b2a); border-radius: 14px; background: #fff7e6; text-align: center; }
+.don-confirm-flag { padding: .15rem .6rem; border-radius: 999px; background: var(--orange, #d39b2a); color: #fff; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+.don-confirm-question { font-size: 1.35rem; margin-top: .2rem; }
 .don-confirm-amount { font-size: 2.6rem; line-height: 1.1; }
+.don-confirm-buttons { display: grid; grid-template-columns: 1fr 1.4fr; gap: .5rem; }
+.don-confirm-buttons button { min-height: 64px; border-radius: 14px; font-size: 1.05rem; font-weight: 800; }
+.don-confirm-no { border: 2px solid var(--border); background: #fff; color: var(--ink); }
+.don-confirm-yes { border: none; background: var(--green, #4f8a4c); color: #fff; box-shadow: 0 3px 10px rgba(79,138,76,.35); }
+
+/* Bouton « Actualiser » du binôme. */
+.refresh-wrap { position: relative; }
+.refresh-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 66px; height: 66px; padding: 0; border: 2px solid #1f2a24; border-radius: 16px; background: #fff; color: #1f2a24; box-shadow: var(--float); }
+.refresh-icon { font-size: 1.7rem; line-height: 1; font-weight: 800; }
+.refresh-icon.spin { animation: refresh-spin 1s linear infinite; }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
+.refresh-label { font-size: .68rem; font-weight: 800; }
+.refresh-ask { position: absolute; right: 0; top: calc(100% + 8px); width: min(300px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: .5rem; padding: .7rem; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 10px 30px rgba(0,0,0,.25); font-size: .85rem; text-align: left; z-index: 5; }
+.topbar .refresh-btn { flex-direction: row; gap: .3rem; width: auto; height: 38px; padding: 0 .8rem; border-radius: 999px; box-shadow: none; }
+.topbar .refresh-icon { font-size: 1.2rem; }
+.topbar .refresh-label { font-size: .9rem; }
+.map-refresh { position: absolute; z-index: 4; top: calc(10px + var(--safe-top)); left: 8px; }
+.map-refresh .refresh-btn { width: 70px; height: 58px; }
+.map-refresh .refresh-ask { right: auto; left: 0; }
+/* Le bouton « Actualiser » est en haut à gauche : l'encart de la rue lui laisse la place. */
+.fullmap .map-here { max-width: calc(100vw - 150px); }
 .don-saved-check { font-size: 2.2rem; line-height: 1; }
 @keyframes don-saved-in { from { transform: scale(.94); opacity: .4; } to { transform: none; opacity: 1; } }
 .don-actions { gap: .4rem; flex-wrap: wrap; }

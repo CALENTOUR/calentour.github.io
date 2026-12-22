@@ -4,6 +4,15 @@ import { passagesCol, stateRef } from './paths'
 // Clé d'une habitation : la maison, ou le logement d'un immeuble.
 export const dwellingKey = (houseId, unitId) => (unitId ? `${houseId}__${unitId}` : houseId)
 
+// Passages notés sur ce téléphone, gardés à part jusqu'à ce que la base les renvoie :
+// la maison prend sa couleur tout de suite, même si l'écoute de la base a décroché
+// (ça arrivait : maison pas coloriée après « Absent / à repasser », il fallait relancer l'appli).
+const localListeners = new Set()
+export function onLocalPassage(fn) {
+  localListeners.add(fn)
+  return () => localListeners.delete(fn)
+}
+
 // Enregistre le résultat d'un passage. Les écritures ne sont pas attendues :
 // hors ligne, Firestore les garde et les envoie au retour du réseau.
 export function recordPassage({ year, tourId, key, status, amount = 0, mode = null, user }) {
@@ -11,6 +20,7 @@ export function recordPassage({ year, tourId, key, status, amount = 0, mode = nu
   const entry = status === 'todo'
     ? deleteField()
     : { s: status, amount: status === 'given' ? amount : 0, mode: status === 'given' ? mode : null, at, by: user.uid }
+  localListeners.forEach((fn) => fn({ tourId, key, at, entry: status === 'todo' ? null : entry }))
   const done = Promise.all([
     setDoc(stateRef(year, tourId), { h: { [key]: entry } }, { merge: true }),
     addDoc(passagesCol(year), {

@@ -5,13 +5,15 @@ import Sheet from './ui/Sheet'
 // mise à jour : changer `id` et remplacer les listes (le message réapparaît
 // alors une fois chez chacun).
 export const NEWS = {
-  id: '2026-12-13b',
+  id: '2026-12-22',
   title: 'Quoi de neuf ?',
   member: [
-    ['🔁', '« Absent / à repasser »', 'Le bouton orange s’appelle maintenant « Absent / à repasser » : personne n’a ouvert, ou on t’a dit de repasser. Ces maisons comptent dans l’avancement (plus de maison à faire = 100 %), et leur nombre reste affiché en haut de « Ma tournée » pour y retourner si tu peux.'],
+    ['↻', 'Bouton « Actualiser »', 'Un bouton « ↻ Actualiser » est sur la carte (à droite) et en haut de l’écran. Si une maison ne prend pas sa couleur, appuie dessus : plus besoin de quitter et rouvrir l’application. Tes saisies sont envoyées avant, et si tu n’as pas de réseau, il te prévient (elles restent gardées sur le téléphone).'],
+    ['🎨', 'La maison se colorie tout de suite', 'Dès que tu notes un passage, la maison prend sa couleur sur la carte, même si la connexion traîne.'],
+    ['⏳', 'Confirmer le don', 'Après « Valider », un écran orange demande « Confirmer ce don ? » : le don n’est pas encore enregistré. Appuie sur « ✓ Oui, confirmer » pour l’enregistrer. Le carré vert « ✓ enregistrés » confirme ensuite qu’il est noté.'],
   ],
   admin: [
-    ['🔁', '« Absent / à repasser »', 'Le statut orange s’appelle maintenant « Absent / à repasser » partout. Il compte dans l’avancement des tournées et du bilan (plus de maison à faire = 100 %), et son nombre reste affiché à part (tableau de bord, Dons, en haut de « Ma tournée »).'],
+    ['⏳', 'Confirmation des dons', 'Côté binôme, l’écran de confirmation d’un don est maintenant orange et demande « Confirmer ce don ? », pour ne plus le prendre pour un don déjà enregistré. Les binômes ont aussi un bouton « ↻ Actualiser ».'],
   ],
 }
 
