@@ -59,17 +59,22 @@ function DwellingForm({ entry, title, onSave, onReset, onDrop, checkRecent }) {
   }
 
   if (step === 'amount' && confirming) {
+    // Écran de question, pas de réussite : orange, « pas encore enregistré » écrit en haut,
+    // pour ne pas croire que le don est déjà noté (retour de Dylan, 22/12/2026).
     return (
-      <div className="stack">
+      <div className="stack don-confirm-step" role="alertdialog" aria-label="Confirmer ce don">
         <div className="don-confirm">
-          <span className="small">Don pour <strong>{title}</strong></span>
+          <span className="don-confirm-flag">⏳ Pas encore enregistré</span>
+          <strong className="don-confirm-question">Confirmer ce don ?</strong>
           <strong className="don-confirm-amount">{formatEuro(value)}</strong>
           <span>{mode === 'cheque' ? '🧾 Par chèque' : '💶 En espèces'}</span>
+          <span className="small">{title}</span>
           {given && <span className="small">Remplace le don de {formatEuro(entry.amount)} déjà noté</span>}
         </div>
-        <span className="small muted" style={{ textAlign: 'center' }}>Le montant est-il juste ?</span>
-        <button type="button" className="btn-primary btn-big" onClick={() => Date.now() - shownAt.current > 400 && onSave('given', value, mode)}>✓ Oui, enregistrer {formatEuro(value)}</button>
-        <button type="button" className="btn-ghost" onClick={() => setConfirming(false)}>← Non, corriger le montant</button>
+        <div className="don-confirm-buttons">
+          <button type="button" className="btn-big don-confirm-no" onClick={() => setConfirming(false)}>✕ Non, corriger</button>
+          <button type="button" className="btn-big don-confirm-yes" onClick={() => Date.now() - shownAt.current > 400 && onSave('given', value, mode)}>✓ Oui, confirmer {formatEuro(value)}</button>
+        </div>
       </div>
     )
   }

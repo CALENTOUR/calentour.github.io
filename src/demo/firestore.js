@@ -106,6 +106,7 @@ export function writeBatch() {
 
 export const terminate = async () => {}
 export const clearIndexedDbPersistence = async () => {}
+export const waitForPendingWrites = async () => {}
 // Sauvegarde / restauration (src/services/backup.js).
 export const getDocFromServer = (ref) => getDoc(ref)
 export const getDocsFromServer = (ref) => getDocs(ref)

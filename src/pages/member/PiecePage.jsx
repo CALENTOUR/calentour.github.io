@@ -7,6 +7,7 @@ import MapFilter, { matchesFilter, useMapFilter } from '../../components/map/Map
 import AddHouseSheet from '../../components/AddHouseSheet'
 import HouseSheet from '../../components/HouseSheet'
 import NoTour from '../../components/NoTour'
+import RefreshButton from '../../components/RefreshButton'
 import Sheet from '../../components/ui/Sheet'
 import Confetti from '../../components/ui/Confetti'
 import ProgressRing from '../../components/ui/ProgressRing'
@@ -152,6 +153,8 @@ export default function PiecePage() {
         }}
         className="fullmap-map"
       />
+
+      {!openHouse && !listOpen && !newPoint && <RefreshButton className="map-refresh" />}
 
       {/* Un seul encart en haut : le village et la rue en cours. On change de rue en la touchant sur la carte. */}
       <button type="button" className="map-here" onClick={() => fit(focus)} title="Recadrer la carte">
