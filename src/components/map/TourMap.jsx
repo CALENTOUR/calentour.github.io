@@ -210,7 +210,7 @@ function ensureLabelLayer(map) {
 export default function TourMap({ tours, statesById, focusPieceId = null, focusTourId = null, onHouseClick, onMapClick, onReady, flat = false, fitPadding = 50, expandable = false, showMe = false, showHouses = true, showProgress = false, showLabels = false, streetLabels = false, autoFit = true, areas = null, outline = null, satelliteSwitch = false, selectedHouseId = null, forceLook = null, className = '' }) {
   const containerRef = useRef(null)
   const initial = tourPoints(tours, focusPieceId)
-  const map = useMapLibre(containerRef, { initialPoints: initial, flat, fitPadding, geolocate: !showMe })
+  const map = useMapLibre(containerRef, { initialPoints: initial, flat, fitPadding, geolocate: !showMe, satellite: (forceLook ?? readLook()) === 'satellite' })
   const [full, setFull] = useState(false)
   const handlers = useRef({})
   handlers.current = { onHouseClick, onMapClick }

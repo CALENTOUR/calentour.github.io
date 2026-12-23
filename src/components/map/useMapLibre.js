@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { DEFAULT_MAP_VIEW, MAP_STYLE_URL } from '../../config/constants'
+import { addSatelliteLayers } from './mapLook'
 
 const VIEW_KEY = 'calentour:lastView'
 
@@ -50,12 +51,12 @@ function ensure3DBuildings(map) {
 
 // Crée une carte MapLibre 3D (OpenStreetMap via OpenFreeMap) dans le conteneur
 // donné et renvoie l'instance une fois le style chargé.
-export function useMapLibre(containerRef, { rememberView = false, initialPoints = null, geolocate = true, flat = false, fitPadding = 40 } = {}) {
+export function useMapLibre(containerRef, { rememberView = false, initialPoints = null, geolocate = true, flat = false, fitPadding = 40, satellite = false } = {}) {
   const [map, setMap] = useState(null)
-  const optionsRef = useRef({ rememberView, initialPoints, geolocate, flat, fitPadding })
+  const optionsRef = useRef({ rememberView, initialPoints, geolocate, flat, fitPadding, satellite })
 
   useEffect(() => {
-    const { rememberView: remember, initialPoints: points, geolocate: withGps, flat: isFlat, fitPadding: padding } = optionsRef.current
+    const { rememberView: remember, initialPoints: points, geolocate: withGps, flat: isFlat, fitPadding: padding, satellite: withPhoto } = optionsRef.current
     const last = remember ? readLastView() : null
     // Cadrage direct sur la tournée dès la création : on ne télécharge pas les tuiles
     // d'une vue par défaut que personne ne verra.
@@ -89,16 +90,20 @@ export function useMapLibre(containerRef, { rememberView = false, initialPoints 
     instance.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right')
 
     let ready = false
+    let fallback = false
     const onReady = () => {
       if (ready) return
       ready = true
       clearTimeout(fallbackTimer)
+      // Photo satellite demandée tout de suite, sans attendre le dessin de la tournée.
+      if (withPhoto && !fallback) addSatelliteLayers(instance)
       ensure3DBuildings(instance)
       if (!last && points?.length) fitPoints(instance, points, { padding, duration: 0 })
       setMap(instance)
     }
     const applyFallback = () => {
       if (ready) return
+      fallback = true
       instance.setStyle(FALLBACK_STYLE)
       instance.once('style.load', onReady)
     }
