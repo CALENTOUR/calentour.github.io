@@ -64,6 +64,7 @@ function Gate() {
             <Route path="/admin/tournees/:tourId/terrain/:pieceId" element={<PiecePage />} />
             <Route path="/admin/dons" element={<DonsPage />} />
             <Route path="/admin/signalements" element={<ReportsPage />} />
+            {/* Plus d'onglet (Dylan, 2026-12-23) : page gardée, joignable par son adresse, pour restaurer une maison. */}
             <Route path="/admin/supprimees" element={<RemovedHousesPage />} />
             <Route path="/admin/reglages" element={<SettingsPage />} />
           </>
